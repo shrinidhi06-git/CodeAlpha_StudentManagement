@@ -1,14 +1,15 @@
 
-name: Java Gradle CI
+name: Java Gradle CI CD
 
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ "main" ]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -29,3 +30,14 @@ jobs:
 
       - name: Build Java application
         run: bash ./gradlew build
+
+      - name: Generate application distribution
+        run: bash ./gradlew distZip
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: build/distributions/*.zip
+
